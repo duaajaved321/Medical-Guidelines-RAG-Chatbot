@@ -69,24 +69,12 @@ Evaluated across 6 clinical and out-of-scope test queries (`k = 4` retrieved chu
 
 ---
 
-## How to Run & Deploy
-
 ### 1. Run Locally
 ```bash
 pip install -r requirements.txt
 export GROQ_API_KEY="your_groq_api_key"
 streamlit run app.py
 ```
-
-### 2. Deploy on Streamlit Community Cloud
-1. Push `app.py`, `rag_engine.py`, `evaluate.py`, `eval_results.csv`, `requirements.txt`, and `vectorstore/` to a GitHub repository.
-2. Connect the repository on [share.streamlit.io](https://share.streamlit.io) with **Main file path** set to `app.py`.
-3. Add your API key in **App Settings -> Secrets**:
-   ```toml
-   GROQ_API_KEY = "your_groq_api_key"
-   ```
-
----
 
 ## Disclaimer
 
