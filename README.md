@@ -1,5 +1,7 @@
 # Medical Guidelines RAG Assistant
 
+### Live Demo : https://medical-guidelines-rag-chatbot.streamlit.app/
+
 A modular Retrieval-Augmented Generation (RAG) chatbot that answers clinical questions strictly from official World Health Organization (WHO) medical guideline PDFs, complete with PDF and page-level citations, out-of-scope refusal handling, and an automated evaluation benchmark.
 
 ---
