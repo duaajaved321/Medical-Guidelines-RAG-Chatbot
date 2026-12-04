@@ -8,6 +8,14 @@ The assistant is designed to stay within the retrieved guideline context. When t
 
 ---
 
+## Application Screenshots
+
+### Chatbot Interface
+![Medical RAG Chatbot Image 1](<ScreenShots/Medical RAG Chatbot Image1.png>)
+
+### Chatbot Response
+![Medical RAG Chatbot Image 2](<ScreenShots/Medical RAG Chatbot Image2.png>)
+
 ## Key Features
 
 - **Guideline-based answers:** Retrieves relevant passages from three WHO clinical guideline documents.
