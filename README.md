@@ -74,13 +74,24 @@ Topics include diabetes diagnosis and management, hypertension treatment, asthma
 
 ## Evaluation
 
-Run the evaluation script to benchmark the chatbot:
+### Previously recorded benchmark results
 
-```bash
-python evaluate.py
-```
+The following results were recorded in an earlier evaluation run across **6 test questions** (5 in-scope and 1 out-of-scope), with **k = 4** retrieved chunks. They are included here so visitors can review the project's measured results without running the code.
 
-The script uses six test questions: five questions covered by the indexed guidelines and one out-of-scope question. It records:
+| Metric | Recorded result | What it measures |
+|---|---:|---|
+| **Average Precision@4** | **0.90** | Share of the top-4 retrieved chunks matching the expected WHO guideline and topic |
+| **Average MRR** | **1.00** | Ranking of the first relevant guideline chunk |
+| **Average Groundedness** | **4.83 / 5** | How well generated answers were supported by retrieved guideline text |
+| **Average Answer Relevance** | **5.00 / 5** | How directly the responses addressed the questions |
+| **Citation Accuracy** | **67%** | Alignment between cited PDF pages and supporting retrieved chunks |
+| **Average End-to-End Latency** | **5.57 s** | Recorded time for retrieval, answer generation, and judge evaluation |
+
+These are historical benchmark results, not a newly executed evaluation. The benchmark is small and intended for development feedback; it does not establish clinical accuracy or validate the chatbot for medical use.
+
+### Evaluation methodology
+
+The evaluation script uses six test questions: five questions covered by the indexed guidelines and one out-of-scope question. It records:
 
 - **Precision@4 and MRR** to assess retrieval ranking.
 - **Groundedness and answer relevance** to assess generated responses.
