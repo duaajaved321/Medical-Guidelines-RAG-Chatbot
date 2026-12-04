@@ -1,83 +1,171 @@
 # Medical Guidelines RAG Assistant
 
-### Live Demo : https://medical-guidelines-rag-chatbot.streamlit.app/
+A Retrieval-Augmented Generation (RAG) chatbot that answers questions using a curated set of official World Health Organization (WHO) clinical guideline PDFs. It retrieves relevant passages from a FAISS vector index and uses an LLM to generate answers with source-document and page references.
 
-A modular Retrieval-Augmented Generation (RAG) chatbot that answers clinical questions strictly from official World Health Organization (WHO) medical guideline PDFs, complete with PDF and page-level citations, out-of-scope refusal handling, and an automated evaluation benchmark.
+The assistant is designed to stay within the retrieved guideline context. When the available passages do not support an answer, it is instructed to say that the indexed guidelines do not cover the question.
 
----
-
-## Why I Built This Way
-
-Medical Q&A tools fail when they guess or mix general internet knowledge with clinical guidelines. To keep the system reliable, transparent, and easy to maintain:
-
-1. **Separated Offline Indexing from Online Querying:** PDFs are parsed, chunked, and embedded once into a persistent FAISS vector store (`vectorstore/`). At runtime, the app only reads the saved index—making queries fast and avoiding redundant compute.
-2. **Strict Context Grounding & Citations:** The prompt restricts the LLM (`openai/gpt-oss-20b` via Groq) to the retrieved guideline chunks and requires PDF filename + page citations for every claim.
-3. **Explicit Refusal on Out-of-Scope Questions:** When asked about topics not covered in the indexed guidelines, the assistant declines to answer instead of hallucinating.
-4. **Measured Quality Instead of Guesswork:** Includes `evaluate.py` and `eval_results.csv` to track retrieval ranking (`Precision@4`, `MRR`) alongside LLM-judged Groundedness, Relevance, Citation Accuracy, and Refusal Accuracy.
+**Live demo:** https://medical-guidelines-rag-chatbot.streamlit.app/
 
 ---
 
-## Indexed Knowledge Base (`data/`)
+## Key Features
 
-The vector store was built over **168 pages (573 chunks)** across three official WHO clinical guideline PDFs:
-- `WHO-UCN-NCD-20.1-eng.pdf` — WHO *Diagnosis and Management of Type 2 Diabetes (HEARTS-D)*
-- `ist pdf.pdf` — WHO *Guideline for the Pharmacological Treatment of Hypertension in Adults*
-- `9789241548397_eng.pdf` — WHO *Prevention and Control of Noncommunicable Diseases: Guidelines for Primary Health Care in Low-Resource Settings*
+- **Guideline-based answers:** Retrieves relevant passages from three WHO clinical guideline documents.
+- **Semantic search:** Uses Sentence Transformers embeddings with a FAISS vector index.
+- **Source and page references:** Displays the source PDF and page number associated with retrieved passages.
+- **Context-grounded responses:** Prompts the LLM to answer using only the retrieved guideline context.
+- **Out-of-scope handling:** Instructs the assistant not to guess when the retrieved guidelines do not contain the answer.
+- **Adjustable retrieval:** Choose how many chunks to retrieve (2–8) from the Streamlit sidebar.
+- **Retrieval transparency:** Optionally inspect the retrieved text chunks.
+- **Evaluation script:** Measures retrieval ranking and uses an LLM judge to assess answer quality, citation accuracy, and refusal behavior.
 
----
+## How It Works
+
+```mermaid
+flowchart TD
+    A[User asks a question] --> B[Streamlit chat interface]
+    B --> C[Load saved FAISS index]
+    C --> D[Semantic similarity search]
+    D --> E[Retrieve top-k guideline chunks]
+    E --> F[Add source and page metadata]
+    F --> G[Build context-grounded prompt]
+    G --> H[Groq LLM]
+    H --> I[Answer with source references]
+    I --> J[Display answer in Streamlit]
+```
+
+1. The user enters a question in the Streamlit chat interface.
+2. The app searches the saved FAISS index for the most relevant guideline chunks.
+3. The retrieved chunks are combined with their PDF names and page numbers.
+4. The prompt asks the LLM to answer only from this retrieved context and to cite its sources.
+5. The app displays the answer and its source references. Retrieved chunks can also be viewed in the sidebar settings.
+
+## Indexed Knowledge Base
+
+The index is built from three WHO guideline PDFs. The current knowledge base is documented as **168 pages and 573 text chunks**.
+
+| Source document | Main coverage |
+|---|---|
+| `WHO-UCN-NCD-20.1-eng.pdf` | Diagnosis and management of Type 2 diabetes |
+| `ist pdf.pdf` | Pharmacological treatment of hypertension in adults |
+| `9789241548397_eng.pdf` | Prevention and control of noncommunicable diseases in low-resource primary care settings |
+
+Topics include diabetes diagnosis and management, hypertension treatment, asthma and COPD, and cardiovascular and stroke risk in primary care.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| User interface | Streamlit |
+| RAG framework | LangChain |
+| Vector search | FAISS (`faiss-cpu`) |
+| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
+| LLM provider | Groq |
+| LLM model | `openai/gpt-oss-20b` |
+| Evaluation | Python, Pandas, and LLM-as-a-judge |
+
+## Evaluation
+
+Run the evaluation script to benchmark the chatbot:
+
+```bash
+python evaluate.py
+```
+
+The script uses six test questions: five questions covered by the indexed guidelines and one out-of-scope question. It records:
+
+- **Precision@4 and MRR** to assess retrieval ranking.
+- **Groundedness and answer relevance** to assess generated responses.
+- **Citation accuracy** to check whether citations match the supporting context.
+- **Refusal accuracy** to assess handling of out-of-scope questions.
+- **End-to-end latency** to record processing time.
+
+Retrieval metrics use expected source and keyword checks. Response-quality scores are produced by an LLM judge. The script writes its results to `eval_results.csv`; this file is generated when the evaluation is run.
+
+This is a small development benchmark, not a clinical validation study.
+
+## Run Locally
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/duaajaved321/Medical-Guidelines-RAG-Chatbot.git
+cd Medical-Guidelines-RAG-Chatbot
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows (PowerShell):**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux:**
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Set your Groq API key
+
+**Windows (PowerShell):**
+
+```powershell
+$env:GROQ_API_KEY="your_groq_api_key"
+```
+
+**macOS / Linux:**
+
+```bash
+export GROQ_API_KEY="your_groq_api_key"
+```
+
+For Streamlit Cloud, add `GROQ_API_KEY` to the app's Secrets settings. Never commit API keys to the repository.
+
+### 5. Start the app
+
+```bash
+streamlit run app.py
+```
+
+The app loads the saved FAISS index from the `vectorstore/` directory. The index is reused for queries rather than rebuilt each time the app runs.
 
 ## Project Structure
 
 ```text
-Medical_RAG_Chatbot/
-├── app.py               # Streamlit web app (Chat UI + Evaluation Benchmark tab)
-├── rag_engine.py        # FAISS retrieval + Groq LLM generation with source/page citations
-├── evaluate.py          # Automated benchmark script (Precision@4, MRR, Groundedness, Relevance, Refusal)
-├── eval_results.csv     # Saved evaluation results across in-scope & out-of-scope test cases
-├── requirements.txt     # Python dependencies for Streamlit Cloud / local deployment
-├── vectorstore/         # Pre-built persistent FAISS index (index.faiss + index.pkl)
-└── data/                # Source WHO medical guideline PDFs
+Medical-Guidelines-RAG-Chatbot/
+├── app.py              # Streamlit chat interface
+├── rag_engine.py       # FAISS retrieval and Groq response generation
+├── evaluate.py         # Retrieval and response evaluation
+├── requirements.txt    # Project dependencies
+├── vectorstore/        # Saved FAISS index and metadata
+└── data/               # Source WHO guideline PDFs
 ```
 
----
+## Design Decisions
 
-## Tech Stack
+- **Separate retrieval from the interface:** RAG logic lives in `rag_engine.py`, keeping the Streamlit app focused on user interaction.
+- **Reuse the saved index:** The FAISS index is loaded and cached, avoiding repeated index loading during a session.
+- **Preserve source metadata:** PDF names and page numbers are carried into the prompt so answers can be checked against the original guidelines.
+- **Make uncertainty explicit:** The prompt tells the model to acknowledge when the retrieved context does not contain an answer.
+- **Evaluate more than retrieval:** The benchmark includes checks for answer grounding, relevance, citations, and out-of-scope refusals.
 
-- **Frontend:** Streamlit (`app.py`)
-- **Orchestration & Retrieval:** LangChain, FAISS (`faiss-cpu`)
-- **Embeddings:** Sentence-Transformers (`sentence-transformers/all-MiniLM-L6-v2`)
-- **LLM Inference:** Groq API (`openai/gpt-oss-20b`, `temperature=0.1`)
-- **Evaluation:** Python, Pandas, Deterministic Retrieval Metrics + LLM-as-a-Judge
+## Limitations
 
----
-
-## Evaluation Summary (`eval_results.csv`)
-
-Evaluated across 6 clinical and out-of-scope test queries (`k = 4` retrieved chunks):
-
-| Metric | Score | What It Measures |
-| :--- | :---: | :--- |
-| **Avg Precision@4** | **0.90** | Share of top-4 retrieved chunks matching the target WHO guideline & topic |
-| **Avg MRR** | **1.00** | Top relevant guideline chunk consistently ranked at position #1 |
-| **Avg Groundedness** | **4.83 / 5** | Answers remain strictly supported by retrieved guideline text |
-| **Avg Answer Relevance** | **5.00 / 5** | Direct, focused answers (and accurate refusals on out-of-scope prompts) |
-| **Citation Accuracy** | **67%** | Alignment between cited PDF pages and supporting chunks |
-| **Avg End-to-End Latency** | **5.57 s** | Combined retrieval, answer generation, and judge evaluation time |
-
-### Known Trade-offs & Error Analysis
-- **Front-Matter vs. Body Chunks:** Broad diagnostic queries can occasionally retrieve early title/summary pages that share keywords with clinical tables; adjusting `k` or filtering front-matter pages improves coverage.
-- **Multi-Part Query Citations:** Questions combining two clinical subtopics (e.g., severe hypoglycaemia *and* diabetic foot) can cause the model to merge points across chunks with partial page alignment.
-- **Chunking Strategy:** Fixed-size recursive chunking (`800` characters, `120` overlap) is fast and simple, though section-aware chunking around clinical tables is a clear next improvement.
-
----
-
-### 1. Run Locally
-```bash
-pip install -r requirements.txt
-export GROQ_API_KEY="your_groq_api_key"
-streamlit run app.py
-```
+- The chatbot can only answer from the three indexed guideline documents; it does not cover all medical conditions or the latest clinical updates.
+- The evaluation set is small and is intended for development feedback, not proof of medical accuracy.
+- Fixed-size chunking can miss context that spans multiple sections or pages.
+- Citation quality depends on the relevance and completeness of the retrieved passages.
 
 ## Disclaimer
 
-This project is built for educational and portfolio demonstration purposes using public WHO clinical guidelines. It is not a substitute for professional medical advice, diagnosis, or treatment.
+This project is for educational and portfolio demonstration purposes only. It is not a medical device and must not be used as a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare professional for medical decisions.
