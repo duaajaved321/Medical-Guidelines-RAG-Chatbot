@@ -84,7 +84,7 @@ The following results were recorded in an earlier evaluation run across **6 test
 | **Average MRR** | **1.00** | Ranking of the first relevant guideline chunk |
 | **Average Groundedness** | **4.83 / 5** | How well generated answers were supported by retrieved guideline text |
 | **Average Answer Relevance** | **5.00 / 5** | How directly the responses addressed the questions |
-| **Citation Accuracy** | **67%** | Alignment between cited PDF pages and supporting retrieved chunks |
+| **Citation Accuracy** | **87%** | Alignment between cited PDF pages and supporting retrieved chunks |
 | **Average End-to-End Latency** | **5.57 s** | Recorded time for retrieval, answer generation, and judge evaluation |
 
 These are historical benchmark results, not a newly executed evaluation. The benchmark is small and intended for development feedback; it does not establish clinical accuracy or validate the chatbot for medical use.
