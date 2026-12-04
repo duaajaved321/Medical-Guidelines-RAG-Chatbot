@@ -139,7 +139,19 @@ export GROQ_API_KEY="your_groq_api_key"
 
 For Streamlit Cloud, add `GROQ_API_KEY` to the app's Secrets settings. Never commit API keys to the repository.
 
-### 5. Start the app
+### 5. Build the FAISS index (when needed)
+
+Make sure the three WHO PDF files are placed in the `data/` directory, then run:
+
+```bash
+python build_index.py
+```
+
+This script loads the PDFs, splits their text into overlapping chunks (800 characters with 120 characters of overlap), creates embeddings, and saves the FAISS index in `vectorstore/`. Page metadata is preserved so retrieved passages can be linked back to their source pages.
+
+You only need to rebuild the index when you add or replace source PDFs or change the chunking or embedding settings.
+
+### 6. Start the app
 
 ```bash
 streamlit run app.py
@@ -153,6 +165,7 @@ The app loads the saved FAISS index from the `vectorstore/` directory. The index
 Medical-Guidelines-RAG-Chatbot/
 ├── app.py              # Streamlit chat interface
 ├── rag_engine.py       # FAISS retrieval and Groq response generation
+├── build_index.py      # Build the FAISS index from source PDFs
 ├── evaluate.py         # Retrieval and response evaluation
 ├── requirements.txt    # Project dependencies
 ├── vectorstore/        # Saved FAISS index and metadata
